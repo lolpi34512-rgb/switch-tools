@@ -1,7 +1,9 @@
 package com.example.autoswitch;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 import java.lang.reflect.Field;
@@ -16,6 +18,40 @@ final class Compat {
     private static boolean clickSearched;
 
     private Compat() {}
+
+    /** Вызов публичного метода по имени и аргументам; true, если метод найден и вызван. */
+    private static boolean invoke(Object target, String name, Object... args) {
+        for (Method m : target.getClass().getMethods()) {
+            if (!m.getName().equals(name) || m.getParameterCount() != args.length) continue;
+            Class<?>[] pt = m.getParameterTypes();
+            boolean ok = true;
+            for (int i = 0; i < args.length; i++) {
+                if (pt[i] == boolean.class && args[i] instanceof Boolean) continue;
+                if (!pt[i].isInstance(args[i])) { ok = false; break; }
+            }
+            if (!ok) continue;
+            try {
+                m.invoke(target, args);
+                return true;
+            } catch (Throwable t) {
+                AutoSwitchMod.LOGGER.error("Ошибка вызова " + name, t);
+                return false;
+            }
+        }
+        return false;
+    }
+
+    static void setScreen(Minecraft mc, Screen screen) {
+        if (invoke(mc, "setScreenAndShow", screen)) return;
+        if (invoke(mc, "setScreen", screen)) return;
+        AutoSwitchMod.LOGGER.error("Не найден метод открытия экрана");
+    }
+
+    static void overlay(LocalPlayer player, Component text) {
+        if (invoke(player, "sendOverlayMessage", text)) return;
+        if (invoke(player, "displayClientMessage", text, true)) return;
+        invoke(player, "sendSystemMessage", text);
+    }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     static boolean swapWithHotbar(Minecraft mc, LocalPlayer player, int menuSlot, int hotbarIndex) {
