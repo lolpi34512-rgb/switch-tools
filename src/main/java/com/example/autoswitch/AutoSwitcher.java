@@ -67,7 +67,7 @@ public final class AutoSwitcher {
             return;
         }
         if (cfg.notify) {
-            player.displayClientMessage(Component.literal("Auto Switch: предмет заменён"), true);
+            Compat.overlay(player, Component.literal("Auto Switch: предмет заменён"));
         }
     }
 
