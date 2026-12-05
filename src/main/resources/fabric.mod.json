@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "autoswitch",
+  "version": "${version}",
+  "name": "Auto Switch",
+  "description": "Когда инструмент в руке ломается, автоматически берёт такой же из хотбара или инвентаря. Вкл/выкл: /switch on | /switch off или в Mod Menu.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.autoswitch.AutoSwitchMod"],
+    "modmenu": ["com.example.autoswitch.AutoSwitchModMenu"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": ">=26.2- <26.4-",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": { "modmenu": "*" }
+}
