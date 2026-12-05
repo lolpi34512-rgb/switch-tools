@@ -46,6 +46,6 @@ public class AutoSwitchConfigScreen extends Screen {
     @Override
     public void onClose() {
         AutoSwitchConfig.save();
-        this.minecraft.setScreen(parent);
+        Compat.setScreen(this.minecraft, parent);
     }
 }
